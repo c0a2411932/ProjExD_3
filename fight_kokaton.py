@@ -107,6 +107,9 @@ class Beam:
         """
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
+        if self.rct.left > WIDTH:
+            return False
+        return True  
 
 
 class Bomb:
@@ -148,7 +151,7 @@ class Score:
         """
         スコア表示の初期化
         """
-        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)  
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30) 
         self.color = (0, 0, 255)  
         self.score = 0  
         self.img = self.fonto.render(f"Score: {self.score}", True, self.color)
@@ -162,6 +165,7 @@ class Score:
         スクリーンにblit
         """
         self.img = self.fonto.render(f"Score: {self.score}", True, self.color)
+
         screen.blit(self.img, self.rect)
     
     def add_score(self, points: int = 1):
@@ -179,7 +183,8 @@ def main():
     
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     
-    beam = None  
+    beams = [] 
+    
     score = Score() 
     clock = pg.time.Clock()
     tmr = 0
@@ -189,7 +194,7 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                beam = Beam(bird)
+                beams.append(Beam(bird))
         
         screen.blit(bg_img, [0, 0])
         
@@ -205,23 +210,25 @@ def main():
                 time.sleep(1)
                 return
         
-        if beam is not None:
-            for i in range(len(bombs)-1, -1, -1):  # 後ろから前へループ
+        for beam in beams:
+            for i in range(len(bombs)-1, -1, -1): 
                 if beam.rct.colliderect(bombs[i].rct):
                     score.add_score(1)
-                    beam = None
+                    beams[beams.index(beam)] = None
                     bombs.pop(i)
-                    bird.change_img(6, screen)
+                    bird.change_img(6, screen) 
                     break
         
-        if beam is not None and beam.rct.left > WIDTH:
-            beam = None
+        beams = [beam for beam in beams if beam is not None]
+        
+        for beam in beams:
+            if not beam.update(screen): 
+                beams[beams.index(beam)] = None
+        
+        beams = [beam for beam in beams if beam is not None]
         
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        
-        if beam is not None:
-            beam.update(screen)
         
         for bomb in bombs:
             bomb.update(screen)
