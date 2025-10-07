@@ -253,15 +253,20 @@ def main():
                 pg.display.update()
                 time.sleep(1)
                 return
-        
+        # issue提案↓
+        # ビームと爆弾の衝突判定処理
         for beam in beams:
-            for i in range(len(bombs)-1, -1, -1): 
+             # 爆弾リストを後ろから前に向かって走査（要素削除時のインデックスずれを防ぐため）
+            for i in range(len(bombs)-1, -1, -1):
+                 # ビームと爆弾の矩形衝突判定 
                 if beam.rct.colliderect(bombs[i].rct):
+                     # スコアを1点加算
                     score.add_score(1)
-                    
+                    # 爆発エフェクトを爆弾の中心位置に追加
                     explosions.append(Explosion(bombs[i].rct.center))
-                    
+                    # 衝突したビームをNoneに設定
                     beams[beams.index(beam)] = None
+                    # 衝突した爆弾をリストから削除
                     bombs.pop(i)
                     bird.change_img(6, screen) 
                     break
